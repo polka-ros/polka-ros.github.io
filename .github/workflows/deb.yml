@@ -58,6 +58,7 @@ jobs:
         run: |
           set -eo pipefail
           apt-get update
+          apt-get dist-upgrade -y  # an older image's ROS does not link with newer packages from apt
           apt-get install -y --no-install-recommends curl gnupg ca-certificates python3-bloom debhelper dh-python fakeroot
           base=https://developer.download.nvidia.com/compute/cuda/repos
           if [ ${{ matrix.repo }} = ubuntu2604 ]; then  # signed with a newer key, shipped only in this package
@@ -114,6 +115,7 @@ jobs:
         run: |
           set -eo pipefail
           apt-get update
+          apt-get dist-upgrade -y
           apt-get install -y ./ros-*-polka_*.deb
           dpkg -s ros-${{ matrix.distro }}-polka | grep -E '^(Version|Depends)'
           source /opt/ros/${{ matrix.distro }}/setup.bash
