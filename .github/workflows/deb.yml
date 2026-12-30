@@ -59,7 +59,15 @@ jobs:
           set -eo pipefail
           apt-get update
           apt-get install -y --no-install-recommends curl gnupg ca-certificates python3-bloom debhelper dh-python fakeroot
-          curl -fsSL https://developer.download.nvidia.com/compute/cuda/repos/${{ matrix.repo }}/x86_64/cuda-archive-keyring.gpg -o /usr/share/keyrings/cuda.gpg
+          base=https://developer.download.nvidia.com/compute/cuda/repos
+          if [ ${{ matrix.repo }} = ubuntu2604 ]; then  # signed with a newer key, shipped only in this package
+            curl -fsSL $base/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb -o /tmp/keyring.deb
+            echo "f7f474b5f6a4adf987aa587920df00e713285958ef6a913dda1945a544a3099e  /tmp/keyring.deb" | sha256sum -c
+            dpkg-deb -x /tmp/keyring.deb /tmp/keyring
+            cp "$(find /tmp/keyring -name '*.gpg' | head -1)" /usr/share/keyrings/cuda.gpg
+          else
+            curl -fsSL $base/${{ matrix.repo }}/x86_64/cuda-archive-keyring.gpg -o /usr/share/keyrings/cuda.gpg
+          fi
           echo "deb [signed-by=/usr/share/keyrings/cuda.gpg] https://developer.download.nvidia.com/compute/cuda/repos/${{ matrix.repo }}/x86_64/ /" > /etc/apt/sources.list.d/cuda.list
           apt-get update
           apt-get install -y --no-install-recommends cuda-nvcc-${{ matrix.cuda }} cuda-cudart-dev-${{ matrix.cuda }}
