@@ -1,12 +1,12 @@
 # POLKA
 
 <p align="center">
-  <a href="https://github.com/Pana1v/polka/tree/humble"><img src="https://img.shields.io/badge/ROS_2-Humble-22314E?logo=ros&logoColor=white" alt="ROS 2 Humble"/></a>
-  <a href="https://github.com/Pana1v/polka/tree/iron"><img src="https://img.shields.io/badge/ROS_2-Iron-22314E?logo=ros&logoColor=white" alt="ROS 2 Iron"/></a>
-  <a href="https://github.com/Pana1v/polka/tree/jazzy"><img src="https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros&logoColor=white" alt="ROS 2 Jazzy"/></a>
-  <a href="https://github.com/Pana1v/polka/tree/kilted"><img src="https://img.shields.io/badge/ROS_2-Kilted-22314E?logo=ros&logoColor=white" alt="ROS 2 Kilted"/></a>
-  <a href="https://github.com/Pana1v/polka/tree/lyrical"><img src="https://img.shields.io/badge/ROS_2-Lyrical-22314E?logo=ros&logoColor=white" alt="ROS 2 Lyrical"/></a>
-  <a href="https://github.com/Pana1v/polka/tree/rolling"><img src="https://img.shields.io/badge/ROS_2-Rolling-22314E?logo=ros&logoColor=white" alt="ROS 2 Rolling"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/humble"><img src="https://img.shields.io/badge/ROS_2-Humble-22314E?logo=ros&logoColor=white" alt="ROS 2 Humble"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/iron"><img src="https://img.shields.io/badge/ROS_2-Iron-22314E?logo=ros&logoColor=white" alt="ROS 2 Iron"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/jazzy"><img src="https://img.shields.io/badge/ROS_2-Jazzy-22314E?logo=ros&logoColor=white" alt="ROS 2 Jazzy"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/kilted"><img src="https://img.shields.io/badge/ROS_2-Kilted-22314E?logo=ros&logoColor=white" alt="ROS 2 Kilted"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/lyrical"><img src="https://img.shields.io/badge/ROS_2-Lyrical-22314E?logo=ros&logoColor=white" alt="ROS 2 Lyrical"/></a>
+  <a href="https://github.com/polka-ros/polka/tree/rolling"><img src="https://img.shields.io/badge/ROS_2-Rolling-22314E?logo=ros&logoColor=white" alt="ROS 2 Rolling"/></a>
   <br/>
   <img src="https://img.shields.io/badge/Ubuntu-22.04-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu 22.04"/>
   <img src="https://img.shields.io/badge/Ubuntu-24.04-E95420?logo=ubuntu&logoColor=white" alt="Ubuntu 24.04"/>
@@ -17,10 +17,10 @@
   <img src="https://img.shields.io/badge/PCL-point_cloud-2a9d8f" alt="PCL"/>
   <img src="https://img.shields.io/badge/build-colcon-blue?logo=ros&logoColor=white" alt="colcon"/>
   <br/>
-  <a href="https://github.com/Pana1v/polka/blob/humble/LICENSE"><img src="https://img.shields.io/github/license/Pana1v/polka?color=blue" alt="License: Apache-2.0"/></a>
-  <a href="https://github.com/Pana1v/polka/stargazers"><img src="https://img.shields.io/github/stars/Pana1v/polka?style=flat" alt="GitHub stars"/></a>
-  <a href="https://github.com/Pana1v/polka/issues"><img src="https://img.shields.io/github/issues/Pana1v/polka" alt="GitHub issues"/></a>
-  <a href="https://github.com/Pana1v/polka/commits"><img src="https://img.shields.io/github/last-commit/Pana1v/polka" alt="Last commit"/></a>
+  <a href="https://github.com/polka-ros/polka/blob/humble/LICENSE"><img src="https://img.shields.io/github/license/polka-ros/polka?color=blue" alt="License: Apache-2.0"/></a>
+  <a href="https://github.com/polka-ros/polka/stargazers"><img src="https://img.shields.io/github/stars/polka-ros/polka?style=flat" alt="GitHub stars"/></a>
+  <a href="https://github.com/polka-ros/polka/issues"><img src="https://img.shields.io/github/issues/polka-ros/polka" alt="GitHub issues"/></a>
+  <a href="https://github.com/polka-ros/polka/commits"><img src="https://img.shields.io/github/last-commit/polka-ros/polka" alt="Last commit"/></a>
 </p>
 
 <p align="center">
@@ -63,7 +63,7 @@ Each clip is polka with a different config, run on the [TIERS multi-LiDAR datase
 <p align="center">
   <img src="gifs/deskew_3d.gif" alt="three lidars on an articulated vehicle: sweep, deskew, filter, merge" width="560"/>
   <br/>
-  <em>Simulated: three lidars on the articulated rig from <a href="https://github.com/Pana1v/polka/issues/2">#2</a>, geometry from its bag's TF. Each sweep is deskewed with IMU, odometry and steering-joint rate, filtered per source, merged and filtered again.</em>
+  <em>Simulated: three lidars on the articulated rig from <a href="https://github.com/polka-ros/polka/issues/2">#2</a>, geometry from its bag's TF. Each sweep is deskewed with IMU, odometry and steering-joint rate, filtered per source, merged and filtered again.</em>
 </p>
 
 ## Performance
@@ -133,7 +133,7 @@ An IMU gives rotation and changes in speed, not speed itself, so steady motion l
 <p align="center">
   <img src="images/rig_layout.png" alt="three lidars on a center-steered vehicle, top and side view" width="620"/>
   <br/>
-  <em>The rig from <a href="https://github.com/Pana1v/polka/issues/2">#2</a> as read from its bag's TF. Positions measured, body outlines schematic.</em>
+  <em>The rig from <a href="https://github.com/polka-ros/polka/issues/2">#2</a> as read from its bag's TF. Positions measured, body outlines schematic.</em>
 </p>
 
 Odometry reports the rear body; the front lidars ride the steering joint. polka adds each lidar's rate relative to the odometry frame, sampled from TF over the scan, and places every cloud with its mount pose at its own stamp. On the real front-lidar scan in `test/data` that takes the lidar's speed from 0.61 to 0.46 m/s and removes 6 cm of error.

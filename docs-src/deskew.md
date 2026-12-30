@@ -8,7 +8,7 @@ A LiDAR builds one scan over about 0.1 s. If the sensor moves meanwhile, every p
   <img src="images/skew_budget.png" alt="skew across one sweep against range, for three motions" width="620"/>
 </p>
 
-Displacement across one 0.1 s sweep. Turning skew grows with range: at 0.66 rad/s it passes a 10 cm map voxel from 1.5 m out. Straight-line skew is the same at every range: 4.9 cm at 0.49 m/s, 2.6 m at 26 m/s. The ground-vehicle rates are the maxima of the articulated rig from [#2](https://github.com/Pana1v/polka/issues/2); the car is KITTI drive 0042 on a highway.
+Displacement across one 0.1 s sweep. Turning skew grows with range: at 0.66 rad/s it passes a 10 cm map voxel from 1.5 m out. Straight-line skew is the same at every range: 4.9 cm at 0.49 m/s, 2.6 m at 26 m/s. The ground-vehicle rates are the maxima of the articulated rig from [#2](https://github.com/polka-ros/polka/issues/2); the car is KITTI drive 0042 on a highway.
 
 <p align="center">
   <img src="images/skew_heatmap.png" alt="rotation skew by turn rate and range; translation skew by speed" width="720"/>
