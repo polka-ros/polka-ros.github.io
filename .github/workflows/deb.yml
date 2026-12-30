@@ -11,15 +11,12 @@ on:
       version:
         description: polka version to package (each distro branch must be at it)
         required: true
-  push:
-    branches: ['panav/ci/apt-packages']
-    paths: ['.github/workflows/deb.yml']
 
 permissions:
   contents: read
 
 env:
-  VERSION: ${{ inputs.version || '0.7.0' }}
+  VERSION: ${{ inputs.version }}
   REVISION: '2'
 
 jobs:
