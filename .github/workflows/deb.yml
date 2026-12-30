@@ -58,7 +58,8 @@ jobs:
         run: |
           set -eo pipefail
           apt-get update
-          apt-get dist-upgrade -y  # an older image's ROS does not link with newer packages from apt
+          # force-overwrite: ros-rolling-tf2-kdl and -tf2-kdl-py currently ship the same file
+          apt-get dist-upgrade -y -o Dpkg::Options::=--force-overwrite  # an older image's ROS does not link with newer packages from apt
           apt-get install -y --no-install-recommends curl gnupg ca-certificates python3-bloom debhelper dh-python fakeroot
           base=https://developer.download.nvidia.com/compute/cuda/repos
           if [ ${{ matrix.repo }} = ubuntu2604 ]; then  # signed with a newer key, shipped only in this package
@@ -115,7 +116,7 @@ jobs:
         run: |
           set -eo pipefail
           apt-get update
-          apt-get dist-upgrade -y
+          apt-get dist-upgrade -y -o Dpkg::Options::=--force-overwrite
           apt-get install -y ./ros-*-polka_*.deb
           dpkg -s ros-${{ matrix.distro }}-polka | grep -E '^(Version|Depends)'
           source /opt/ros/${{ matrix.distro }}/setup.bash
