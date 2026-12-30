@@ -1,0 +1,152 @@
+name: apt packages
+
+# Builds the CUDA-enabled .debs and test-installs each one in a clean ROS image.
+# It does not sign or publish: download the artifacts, then add them with
+#   reprepro -b apt includedeb <jammy|noble|resolute> <file>.deb
+# on a machine that has the signing key, and push to main.
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: polka version to package (each distro branch must be at it)
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  VERSION: ${{ inputs.version }}
+  REVISION: '2'
+
+jobs:
+  deb:
+    name: ${{ matrix.distro }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        # CUDA 12 runs on driver 525+, CUDA 13 on 580+. NVIDIA has no CUDA 12 for 26.04.
+        include:
+          - {distro: humble, codename: jammy, repo: ubuntu2204, cuda: 12-9}
+          - {distro: jazzy, codename: noble, repo: ubuntu2404, cuda: 12-9}
+          - {distro: kilted, codename: noble, repo: ubuntu2404, cuda: 12-9}
+          - {distro: lyrical, codename: resolute, repo: ubuntu2604, cuda: 13-3}
+          - {distro: rolling, codename: resolute, repo: ubuntu2604, cuda: 13-3}
+    container: ros:${{ matrix.distro }}-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: Pana1v/polka
+          ref: ${{ matrix.distro }}
+          path: polka
+          persist-credentials: false
+
+      - name: Check the version
+        run: |
+          grep -q "<version>${VERSION}</version>" polka/package.xml
+          . /etc/os-release; test "$VERSION_CODENAME" = "${{ matrix.codename }}"
+
+      - name: Install build tools, CUDA and dependencies
+        run: |
+          set -eo pipefail
+          apt-get update
+          # force-overwrite: ros-rolling-tf2-kdl and -tf2-kdl-py currently ship the same file
+          apt-get dist-upgrade -y -o Dpkg::Options::=--force-overwrite  # an older image's ROS does not link with newer packages from apt
+          apt-get install -y --no-install-recommends curl gnupg ca-certificates python3-bloom debhelper dh-python fakeroot
+          base=https://developer.download.nvidia.com/compute/cuda/repos
+          if [ ${{ matrix.repo }} = ubuntu2604 ]; then  # signed with a newer key, shipped only in this package
+            curl -fsSL $base/ubuntu2604/x86_64/cuda-keyring_1.1-1_all.deb -o /tmp/keyring.deb
+            echo "f7f474b5f6a4adf987aa587920df00e713285958ef6a913dda1945a544a3099e  /tmp/keyring.deb" | sha256sum -c
+            dpkg-deb -x /tmp/keyring.deb /tmp/keyring
+            cp "$(find /tmp/keyring -name '*.gpg' | head -1)" /usr/share/keyrings/cuda.gpg
+          else
+            curl -fsSL $base/${{ matrix.repo }}/x86_64/cuda-archive-keyring.gpg -o /usr/share/keyrings/cuda.gpg
+          fi
+          echo "deb [signed-by=/usr/share/keyrings/cuda.gpg] https://developer.download.nvidia.com/compute/cuda/repos/${{ matrix.repo }}/x86_64/ /" > /etc/apt/sources.list.d/cuda.list
+          apt-get update
+          apt-get install -y --no-install-recommends cuda-nvcc-${{ matrix.cuda }} cuda-cudart-dev-${{ matrix.cuda }}
+          rosdep update --rosdistro ${{ matrix.distro }}
+          rosdep install --from-paths polka --ignore-src -y --rosdistro ${{ matrix.distro }}
+
+      - name: Build the package
+        working-directory: polka
+        run: |
+          set -eo pipefail
+          bloom-generate rosdebian --ros-distro ${{ matrix.distro }} --os-name ubuntu --os-version ${{ matrix.codename }} -i "$REVISION"
+          export PATH=/usr/local/cuda/bin:$PATH CUDACXX=$(ls -d /usr/local/cuda-*/bin/nvcc | tail -1)
+          DEB_BUILD_OPTIONS="nocheck parallel=$(nproc)" fakeroot debian/rules binary 2>&1 | tee ../build.log
+          # nvcc missing would silently give a CPU-only package
+          grep -q 'polka: CUDA enabled' ../build.log
+          mkdir ../out && mv ../ros-*-polka_*.deb ../out/
+          ls -l ../out
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ros-${{ matrix.distro }}-polka
+          path: out/*.deb
+          if-no-files-found: error
+
+  install:
+    name: install ${{ matrix.distro }}
+    needs: deb
+    if: ${{ !cancelled() }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        distro: [humble, jazzy, kilted, lyrical, rolling]
+    container: ros:${{ matrix.distro }}-ros-base
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: ros-${{ matrix.distro }}-polka
+
+      - name: Install without the CUDA toolkit and merge a cloud
+        run: |
+          set -eo pipefail
+          apt-get update
+          apt-get dist-upgrade -y -o Dpkg::Options::=--force-overwrite
+          apt-get install -y ./ros-*-polka_*.deb
+          dpkg -s ros-${{ matrix.distro }}-polka | grep -E '^(Version|Depends)'
+          source /opt/ros/${{ matrix.distro }}/setup.bash
+          lib=/opt/ros/${{ matrix.distro }}/lib
+          ldd $lib/libpolka_core.so | tee ldd.txt
+          ! grep -E 'not found|libcudart' ldd.txt
+          grep -c sm_89 $lib/libpolka_cuda* | tee /dev/stderr | grep -qv ':0$'
+          ros2 launch polka polka.launch.py --show-args > /dev/null
+          cat > p.yaml <<'YAML'
+          polka:
+            ros__parameters:
+              output_frame_id: base
+              source_names: [a]
+              sources: {a: {topic: /a}}
+              outputs: {cloud: {enabled: true}}
+              enable_gpu: true
+          YAML
+          cat > check.py <<'PY'
+          import struct, sys, time, rclpy
+          from sensor_msgs.msg import PointCloud2, PointField
+          rclpy.init(); n = rclpy.create_node('check'); got = []
+          n.create_subscription(PointCloud2, '/polka/merged_cloud', got.append, 10)
+          pub = n.create_publisher(PointCloud2, '/a', 10); m = PointCloud2()
+          m.header.frame_id = 'base'; m.height = 1; m.width = 100; m.point_step = 16; m.row_step = 1600; m.is_dense = True
+          m.fields = [PointField(name=f, offset=4 * i, datatype=7, count=1) for i, f in enumerate(['x', 'y', 'z', 'intensity'])]
+          m.data = b''.join(struct.pack('<4f', 1 + i * .1, 0, 0, i) for i in range(100))
+          end = time.time() + 20
+          while time.time() < end and not got:
+              m.header.stamp = n.get_clock().now().to_msg(); pub.publish(m); rclpy.spin_once(n, timeout_sec=.1)
+          assert got, 'no merged cloud'
+          print('merged', got[0].width, 'points, point_step', got[0].point_step)
+          assert got[0].width == 100 and got[0].point_step == 16
+          PY
+          ros2 run polka polka_node --ros-args -r __node:=polka --params-file p.yaml > node.log 2>&1 &
+          python3 check.py || { cat node.log; exit 1; }
+          cat node.log
