@@ -41,7 +41,7 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          repository: Pana1v/polka
+          repository: polka-ros/polka
           ref: ${{ matrix.distro }}
           path: polka
           persist-credentials: false

@@ -1,6 +1,6 @@
 # Configuration
 
-Every parameter lives under the `polka` namespace. [`config/example_params.yaml`](https://github.com/Pana1v/polka/blob/humble/config/example_params.yaml) is a minimal starting point; [`config/detailed_params.yaml`](https://github.com/Pana1v/polka/blob/humble/config/detailed_params.yaml) is the annotated reference with all of them.
+Every parameter lives under the `polka` namespace. [`config/example_params.yaml`](https://github.com/polka-ros/polka/blob/humble/config/example_params.yaml) is a minimal starting point; [`config/detailed_params.yaml`](https://github.com/polka-ros/polka/blob/humble/config/detailed_params.yaml) is the annotated reference with all of them.
 
 ## Minimal config
 
@@ -148,7 +148,7 @@ sources:
     # imu_topic omitted, falls back to /imu/data
 ```
 
-[`config/example_articulated_imu.yaml`](https://github.com/Pana1v/polka/blob/humble/config/example_articulated_imu.yaml) has a working two-source setup. On a fully rigid platform, stick with the global `motion_compensation.imu_topic`.
+[`config/example_articulated_imu.yaml`](https://github.com/polka-ros/polka/blob/humble/config/example_articulated_imu.yaml) has a working two-source setup. On a fully rigid platform, stick with the global `motion_compensation.imu_topic`.
 
 ## Rosbag / simulation playback
 

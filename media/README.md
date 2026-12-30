@@ -13,7 +13,7 @@ ffmpeg using a `trim` filter and a two-pass palette. The scripts here didn't mak
 shows a synthetic 1 rad/s yaw, so it demonstrates the mechanism rather than the dataset.
 
 `docs-src/gifs/deskew_3d.gif` is also made elsewhere: a numpy ray-cast simulation of the three-lidar
-articulated rig from [#2](https://github.com/Pana1v/polka/issues/2), with geometry from that
+articulated rig from [#2](https://github.com/polka-ros/polka/issues/2), with geometry from that
 bag's TF and deskew math mirroring `source_adapter.cpp`. The scripts here didn't make it either.
 
 ## Pipeline

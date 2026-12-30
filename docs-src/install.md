@@ -28,15 +28,15 @@ One branch per ROS 2 distro, same code on each:
 
 | Distro | Ubuntu | Branch |
 |--------|--------|--------|
-| Humble | 22.04 | [`humble`](https://github.com/Pana1v/polka/tree/humble) |
-| Iron | 22.04 | [`iron`](https://github.com/Pana1v/polka/tree/iron) |
-| Jazzy | 24.04 | [`jazzy`](https://github.com/Pana1v/polka/tree/jazzy) |
-| Kilted | 24.04 | [`kilted`](https://github.com/Pana1v/polka/tree/kilted) |
-| Lyrical | 26.04 | [`lyrical`](https://github.com/Pana1v/polka/tree/lyrical) |
-| Rolling | 26.04 | [`rolling`](https://github.com/Pana1v/polka/tree/rolling) |
+| Humble | 22.04 | [`humble`](https://github.com/polka-ros/polka/tree/humble) |
+| Iron | 22.04 | [`iron`](https://github.com/polka-ros/polka/tree/iron) |
+| Jazzy | 24.04 | [`jazzy`](https://github.com/polka-ros/polka/tree/jazzy) |
+| Kilted | 24.04 | [`kilted`](https://github.com/polka-ros/polka/tree/kilted) |
+| Lyrical | 26.04 | [`lyrical`](https://github.com/polka-ros/polka/tree/lyrical) |
+| Rolling | 26.04 | [`rolling`](https://github.com/polka-ros/polka/tree/rolling) |
 
 ```bash
-git clone -b humble https://github.com/Pana1v/polka.git ~/ros2_ws/src/polka
+git clone -b humble https://github.com/polka-ros/polka.git ~/ros2_ws/src/polka
 cd ~/ros2_ws && colcon build --packages-select polka
 # the CUDA engine is built when nvcc is found; -DWITH_CUDA=OFF forces CPU-only
 ```

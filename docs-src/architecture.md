@@ -8,12 +8,12 @@ polka is one node, `polka::PolkaNode`, registered as a component and also built 
 
 | Part | Files | Job |
 |---|---|---|
-| Node | [`src/polka_node.cpp`](https://github.com/Pana1v/polka/blob/humble/src/polka_node.cpp) | Output timer, TF lookups, engine choice, publishing, runtime reconfigure, diagnostics |
-| Source adapter | [`src/source_adapter.cpp`](https://github.com/Pana1v/polka/blob/humble/src/source_adapter.cpp) | One per source: subscribe, validate, convert, stamp point times, deskew, filter, store |
-| Filters | [`src/filters/`](https://github.com/Pana1v/polka/tree/humble/src/filters) | Range, angular and box filters behind one interface |
-| Merge engines | [`src/merge_engine/`](https://github.com/Pana1v/polka/tree/humble/src/merge_engine) | `CpuMergeEngine` and `CudaMergeEngine` behind `IMergeEngine` |
-| Output | [`src/output/`](https://github.com/Pana1v/polka/tree/humble/src/output) | `OutputPipeline` (CPU post-merge work) and `ScanBuilder` (LaserScan messages) |
-| Types | [`include/polka/types.hpp`](https://github.com/Pana1v/polka/blob/humble/include/polka/types.hpp) | Point type and config structs |
+| Node | [`src/polka_node.cpp`](https://github.com/polka-ros/polka/blob/humble/src/polka_node.cpp) | Output timer, TF lookups, engine choice, publishing, runtime reconfigure, diagnostics |
+| Source adapter | [`src/source_adapter.cpp`](https://github.com/polka-ros/polka/blob/humble/src/source_adapter.cpp) | One per source: subscribe, validate, convert, stamp point times, deskew, filter, store |
+| Filters | [`src/filters/`](https://github.com/polka-ros/polka/tree/humble/src/filters) | Range, angular and box filters behind one interface |
+| Merge engines | [`src/merge_engine/`](https://github.com/polka-ros/polka/tree/humble/src/merge_engine) | `CpuMergeEngine` and `CudaMergeEngine` behind `IMergeEngine` |
+| Output | [`src/output/`](https://github.com/polka-ros/polka/tree/humble/src/output) | `OutputPipeline` (CPU post-merge work) and `ScanBuilder` (LaserScan messages) |
+| Types | [`include/polka/types.hpp`](https://github.com/polka-ros/polka/blob/humble/include/polka/types.hpp) | Point type and config structs |
 
 The internal point type is `polka::PointXYZIT`: `x`, `y`, `z` with PCL's SSE padding, `float intensity`, and `double time`. `time` holds each point's absolute acquisition time in seconds. It is a double because a Unix time in seconds needs more than float precision to keep microseconds. It is rebased to an offset from the header stamp, or dropped, only at publish time.
 
@@ -35,13 +35,13 @@ The shared state is still guarded, so the code stays correct if that ever change
 
 - **Latest cloud.** The adapter publishes its cloud with `std::atomic_store` on a `shared_ptr`, and the tick reads it with `std::atomic_load`. Latest wins: three messages between ticks means the tick sees the third. A cloud the tick holds stays alive after the adapter replaces it, because the tick holds its own reference. libstdc++ implements these free functions with a small internal lock pool, so they are short critical sections, not lock-free.
 - **Source metadata.** Frame id and last stamp sit behind a per-adapter `std::mutex`.
-- **IMU and odometry.** [`ImuBuffer`](https://github.com/Pana1v/polka/blob/humble/src/imu_buffer.cpp) and [`OdomBuffer`](https://github.com/Pana1v/polka/blob/humble/src/odom_buffer.cpp) keep their ring buffers behind a mutex.
+- **IMU and odometry.** [`ImuBuffer`](https://github.com/polka-ros/polka/blob/humble/src/imu_buffer.cpp) and [`OdomBuffer`](https://github.com/polka-ros/polka/blob/humble/src/odom_buffer.cpp) keep their ring buffers behind a mutex.
 
 Runtime reconfigure runs in two phases. The on-set callback only validates, because Humble calls it before the new values are committed. On success it arms a zero-delay timer that re-reads the committed parameters and applies the diff on the executor, between ticks.
 
 ## Source adapters
 
-Each source gets one `SourceAdapter` ([`include/polka/input/source_adapter.hpp`](https://github.com/Pana1v/polka/blob/humble/include/polka/input/source_adapter.hpp)). It subscribes with the source's QoS (`best_effort` or `reliable`, history depth) to either a PointCloud2 or a LaserScan topic. PointCloud2 goes through `point_cloud_transport` when polka is built with it, and a plain subscription otherwise.
+Each source gets one `SourceAdapter` ([`include/polka/input/source_adapter.hpp`](https://github.com/polka-ros/polka/blob/humble/include/polka/input/source_adapter.hpp)). It subscribes with the source's QoS (`best_effort` or `reliable`, history depth) to either a PointCloud2 or a LaserScan topic. PointCloud2 goes through `point_cloud_transport` when polka is built with it, and a plain subscription otherwise.
 
 `pc2_callback()` validates fields and detects the time field on the first message, converts with `pcl::fromROSMsg()`, fills each point's `time`, deskews in the sensor frame if enabled, runs the per-source filters (CPU engine only), and stores the cloud.
 
@@ -51,7 +51,7 @@ The first message from each source is checked for `x`, `y` and `z` fields of typ
 
 ### Per-point time
 
-`time` is filled before any filter runs, so it survives the same compaction as the coordinates. Each point gets `header stamp + decoded offset`, or just the header stamp when the source has no usable time field. A field whose offsets decode to more than a plausible scan length is rejected, since a misread unit would throw points across the map. Decoding is in [`include/polka/input/point_time_decoder.hpp`](https://github.com/Pana1v/polka/blob/humble/include/polka/input/point_time_decoder.hpp).
+`time` is filled before any filter runs, so it survives the same compaction as the coordinates. Each point gets `header stamp + decoded offset`, or just the header stamp when the source has no usable time field. A field whose offsets decode to more than a plausible scan length is rejected, since a misread unit would throw points across the map. Decoding is in [`include/polka/input/point_time_decoder.hpp`](https://github.com/polka-ros/polka/blob/humble/include/polka/input/point_time_decoder.hpp).
 
 ### LaserScan sources
 
@@ -61,7 +61,7 @@ The first message from each source is checked for `x`, `y` and `z` fields of typ
 
 ### IFilter and in-place compaction
 
-All CPU filters implement one interface ([`include/polka/filters/i_filter.hpp`](https://github.com/Pana1v/polka/blob/humble/include/polka/filters/i_filter.hpp)):
+All CPU filters implement one interface ([`include/polka/filters/i_filter.hpp`](https://github.com/polka-ros/polka/blob/humble/include/polka/filters/i_filter.hpp)):
 
 ```cpp
 class IFilter
@@ -72,7 +72,7 @@ public:
 };
 ```
 
-`build_filter_chain()` in [`filter_chain.hpp`](https://github.com/Pana1v/polka/blob/humble/include/polka/filters/filter_chain.hpp) turns a `FilterParams` into a vector of filters: range, then angular, then box, each only if enabled. The angular filter is also skipped when its range list is empty.
+`build_filter_chain()` in [`filter_chain.hpp`](https://github.com/polka-ros/polka/blob/humble/include/polka/filters/filter_chain.hpp) turns a `FilterParams` into a vector of filters: range, then angular, then box, each only if enabled. The angular filter is also skipped when its range list is empty.
 
 Every filter compacts the cloud in place with a read cursor and a write cursor:
 
@@ -93,11 +93,11 @@ It is one O(n) pass with no allocation. The write cursor never passes the read c
 
 ### Range filter
 
-[`src/filters/range_filter.cpp`](https://github.com/Pana1v/polka/blob/humble/src/filters/range_filter.cpp) compares squared 3D distance against squared bounds computed once in the constructor, so there is no `sqrt` per point. A point with a `NaN` coordinate fails both comparisons and is dropped.
+[`src/filters/range_filter.cpp`](https://github.com/polka-ros/polka/blob/humble/src/filters/range_filter.cpp) compares squared 3D distance against squared bounds computed once in the constructor, so there is no `sqrt` per point. A point with a `NaN` coordinate fails both comparisons and is dropped.
 
 ### Angular filter
 
-[`src/filters/angular_filter.cpp`](https://github.com/Pana1v/polka/blob/humble/src/filters/angular_filter.cpp) keeps or drops points by azimuth in the XY plane. Ranges are given in degrees in `[0, 360]`. A range with `lo > hi` wraps through 0°, so `[270, 90]` is the front half.
+[`src/filters/angular_filter.cpp`](https://github.com/polka-ros/polka/blob/humble/src/filters/angular_filter.cpp) keeps or drops points by azimuth in the XY plane. Ranges are given in degrees in `[0, 360]`. A range with `lo > hi` wraps through 0°, so `[270, 90]` is the front half.
 
 It does not compute `atan2` per point. The constructor stores the unit vectors of each range's bounds, and the test is two 2D cross products:
 
@@ -112,7 +112,7 @@ A span over 180° is not a convex wedge, so it is the union of two half-planes i
 
 ### Box filter and self-filter
 
-[`src/filters/box_filter.cpp`](https://github.com/Pana1v/polka/blob/humble/src/filters/box_filter.cpp) is an axis-aligned box test with an `invert` flag. A point is kept when `inside != invert`:
+[`src/filters/box_filter.cpp`](https://github.com/polka-ros/polka/blob/humble/src/filters/box_filter.cpp) is an axis-aligned box test with an `invert` flag. A point is kept when `inside != invert`:
 
 | inside | invert | result |
 |---|---|---|
@@ -125,20 +125,20 @@ The per-source and output box filters use `invert = false` and crop to the box. 
 
 ## CPU merge engine
 
-[`src/merge_engine/cpu_merge_engine.cpp`](https://github.com/Pana1v/polka/blob/humble/src/merge_engine/cpu_merge_engine.cpp) is a single-threaded loop:
+[`src/merge_engine/cpu_merge_engine.cpp`](https://github.com/polka-ros/polka/blob/humble/src/merge_engine/cpu_merge_engine.cpp) is a single-threaded loop:
 
 1. Sum the input sizes and `resize()` the output once.
 2. For each source, cast its `Eigen::Isometry3d` to `Eigen::Affine3f` once, not once per point.
 3. Transform each point with that matrix. Copy `intensity` and `time` unchanged, since a rigid transform changes neither.
 4. Skip points with a non-finite coordinate, then shrink the output to the points written.
 
-Per-source filters have already run in the adapter, in the sensor frame. After the merge, `OutputPipeline::process()` ([`src/output/output_pipeline.cpp`](https://github.com/Pana1v/polka/blob/humble/src/output/output_pipeline.cpp)) runs the output filters, self-filter boxes, height cap and `pcl::VoxelGrid` in the output frame. `ScanBuilder::from_cloud()` ([`src/output/scan_builder.cpp`](https://github.com/Pana1v/polka/blob/humble/src/output/scan_builder.cpp)) flattens to a LaserScan. It keeps points inside the flatten Z band, bins them by `atan2(y, x)`, and keeps the nearest XY range per bin. Empty bins are `inf`.
+Per-source filters have already run in the adapter, in the sensor frame. After the merge, `OutputPipeline::process()` ([`src/output/output_pipeline.cpp`](https://github.com/polka-ros/polka/blob/humble/src/output/output_pipeline.cpp)) runs the output filters, self-filter boxes, height cap and `pcl::VoxelGrid` in the output frame. `ScanBuilder::from_cloud()` ([`src/output/scan_builder.cpp`](https://github.com/polka-ros/polka/blob/humble/src/output/scan_builder.cpp)) flattens to a LaserScan. It keeps points inside the flatten Z band, bins them by `atan2(y, x)`, and keeps the nearest XY range per bin. Empty bins are `inf`.
 
 `pcl::VoxelGrid` averages each voxel, `time` included, and its centroid math is float. With per-point timestamps and voxel both on, the CPU path warns once that `time` loses precision.
 
 ## CUDA merge engine
 
-[`src/merge_engine/cuda_merge_engine.cu`](https://github.com/Pana1v/polka/blob/humble/src/merge_engine/cuda_merge_engine.cu) is built when CMake finds a CUDA compiler and `WITH_CUDA` is on (the default). GPU constants are in [`include/polka/merge_engine/cuda_types.cuh`](https://github.com/Pana1v/polka/blob/humble/include/polka/merge_engine/cuda_types.cuh).
+[`src/merge_engine/cuda_merge_engine.cu`](https://github.com/polka-ros/polka/blob/humble/src/merge_engine/cuda_merge_engine.cu) is built when CMake finds a CUDA compiler and `WITH_CUDA` is on (the default). GPU constants are in [`include/polka/merge_engine/cuda_types.cuh`](https://github.com/polka-ros/polka/blob/humble/include/polka/merge_engine/cuda_types.cuh).
 
 ### Build, setup and fallback
 
